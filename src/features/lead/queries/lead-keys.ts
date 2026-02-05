@@ -10,6 +10,8 @@ export const leadKeys = {
   mediums: () => [...leadKeys.all, "mediums"] as const,
   status: () => [...leadKeys.all, "status"] as const,
   closingStatus: () => [...leadKeys.all, "closingStatus"] as const,
+  interactionStatus: () => [...leadKeys.all, "interactionStatus"] as const,
+
   priority: () => [...leadKeys.all, "priority"] as const,
   source: () => [...leadKeys.all, "source"] as const,
 }

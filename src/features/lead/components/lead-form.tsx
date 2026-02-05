@@ -93,14 +93,14 @@ export default function LeadForm({ lead }: LeadFormProps) {
         { id: lead.id, ...payload },
         {
           onSuccess: () => {
-            router.push("/leads")
+            router.back()
           },
         }
       )
     } else {
       addLead(payload, {
         onSuccess: () => {
-          router.push("/leads")
+          router.back()
         },
       })
     }
@@ -177,11 +177,9 @@ export default function LeadForm({ lead }: LeadFormProps) {
       <div className="bg-white p-6">
         <div className="">
           <div className="flex items-center gap-4">
-            <Link href="/leads">
-              <Button variant="ghost" size="icon">
-                <ArrowLeft />
-              </Button>
-            </Link>
+            <Button variant="ghost" size="icon" onClick={() => router.back()}>
+              <ArrowLeft />
+            </Button>
             <div>
               <h1 className="text-xl font-semibold text-foreground">
                 {isEditMode ? "Edit Lead" : "Create New Lead"}

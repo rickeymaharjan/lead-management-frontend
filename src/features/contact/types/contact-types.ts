@@ -22,6 +22,7 @@ export type ContactResponse = {
   address: string
   designation: string
   created: string
+  createdBy: string
 }
 
 export type UpdateContactInput = Partial<CreateContactInput> & { id: string }

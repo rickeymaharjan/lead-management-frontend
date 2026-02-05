@@ -8,7 +8,6 @@ interface User {
   email: string
   name: string
   company: string
-
   roles: string[]
 }
 
@@ -16,7 +15,7 @@ interface AuthState {
   user: User | null
   permissions: Permission[]
   isAuthenticated: boolean
-
+  isManager: boolean
   isHydrated: boolean
 
   hasPermission: (permission: Permission) => boolean
@@ -34,6 +33,7 @@ export const useAuthStore = create<AuthState>()(
       permissions: [],
       isVerified: false,
       isAuthenticated: false,
+      isManager: false,
       isHydrated: false,
 
       hasPermission: (permission) => get().permissions.includes(permission),
@@ -44,19 +44,25 @@ export const useAuthStore = create<AuthState>()(
       hasAnyPermission: (permissions) =>
         permissions.some((p) => get().permissions.includes(p)),
 
-      setAuth: (data) =>
+      setAuth: (data) => {
+        const isManager = data.user.roles.some((role) =>
+          ["manager", "developer", "admin"].includes(role.toLowerCase())
+        )
+
         set({
           user: data.user,
           permissions: data.permissions as Permission[],
           isAuthenticated: true,
-        }),
+          isManager,
+        })
+      },
 
       logout: () =>
         set({
           user: null,
           permissions: [],
-
           isAuthenticated: false,
+          isManager: false,
         }),
     }),
     {
@@ -65,6 +71,7 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         permissions: state.permissions,
         isAuthenticated: state.isAuthenticated,
+        isManager: state.isManager,
       }),
       onRehydrateStorage: () => (state) => {
         if (state) {

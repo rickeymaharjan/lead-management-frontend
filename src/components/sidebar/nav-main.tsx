@@ -225,7 +225,7 @@ export function NavMain({
             handlePopoverHide()
           }}
         >
-          <div className="px-4 py-2 text-sm font-medium text-foreground border-b border-border mb-1">
+          <div className="px-4 pb-2 pt-1 text-sm font-medium text-foreground border-b border-border mb-1">
             {popoverData.parentTitle}
           </div>
           {popoverData.items.map((subItem) => {

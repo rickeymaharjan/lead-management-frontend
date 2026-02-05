@@ -39,7 +39,7 @@ import {
 import {
   useAddInteraction,
   useInteractionMediums,
-  useLeadStatus,
+  useInteractionLeadStatus,
   useUpdateInteraction,
 } from "../queries/lead-queries"
 import { FollowUp, LeadDetailResponse, LeadResponse } from "../types/lead-types"
@@ -75,7 +75,7 @@ export function InteractionForm({
     },
   })
 
-  const { data: leadStatuses } = useLeadStatus()
+  const { data: leadStatuses } = useInteractionLeadStatus()
   const { data: interactionMediums } = useInteractionMediums()
 
   // Prefill form when editing

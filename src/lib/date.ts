@@ -9,6 +9,7 @@ export const formatDate = (
   dateString: string,
   format: DateFormat = "short"
 ) => {
+  if (!dateString) return "N/A"
   const date = new Date(dateString)
   if (isNaN(date.getTime())) return "N/A"
 

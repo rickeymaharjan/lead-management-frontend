@@ -14,6 +14,7 @@ export type LeadResponse = {
   created: string
   lastInteractionDate: string
   isClosed: boolean
+  createdBy: string
 }
 
 export type LeadDetailResponse = {

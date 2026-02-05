@@ -278,7 +278,7 @@ export function LeadDetailsSheet({
           <Separator />
 
           {/* Interaction Timeline */}
-          <ScrollArea className="flex-1 min-h-0 ">
+          <ScrollArea className="flex-1 min-h-0">
             <InteractionTimeline
               lead={lead}
               followUps={lead.followUps}

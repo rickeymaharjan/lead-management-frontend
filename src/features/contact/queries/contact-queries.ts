@@ -6,6 +6,8 @@ import { ContactResponse } from "../types/contact-types"
 import { CreateContactInput } from "../types/contact-schemas"
 import { UpdateContactInput } from "../types/contact-types"
 
+import { dashboardKeys } from "@/features/dashboard/queries/dashboard-keys"
+
 export const useContacts = () => {
   return useQuery({
     queryKey: contactKeys.lists(),
@@ -22,10 +24,13 @@ export const useAddContact = () => {
   return useMutation({
     mutationFn: (data: CreateContactInput) =>
       api.post<ContactResponse>("/contacts", data),
-    onSuccess: (data) => {
+    onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: contactKeys.lists() })
       queryClient.invalidateQueries({
-        queryKey: clientKeys.detail(data.data.clientId),
+        queryKey: clientKeys.detail(data.clientId),
+      })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.tableData.resource("contacts"),
       })
     },
   })

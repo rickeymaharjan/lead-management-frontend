@@ -10,6 +10,8 @@ import {
   LeadWithInteractionsReponse,
 } from "../types/lead-types"
 
+import { dashboardKeys } from "@/features/dashboard/queries/dashboard-keys"
+
 import { CreateLeadInput, CreateInteractionInput } from "../types/lead-schemas"
 
 export const useLeads = () => {
@@ -40,6 +42,9 @@ export const useAddLead = () => {
       api.post<LeadResponse>("/leads", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.tableData.resource("leads"),
+      })
     },
   })
 }
@@ -49,9 +54,12 @@ export const useUpdateLead = () => {
   return useMutation({
     mutationFn: ({ id, ...data }: UpdateLeadInput) =>
       api.patch<LeadResponse>(`/leads/${id}`, data),
-    onSuccess: (data) => {
+    onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: leadKeys.detail(data.data.id) })
+      queryClient.invalidateQueries({ queryKey: leadKeys.detail(data.id) })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.tableData.resource("leads"),
+      })
     },
   })
 }
@@ -60,8 +68,11 @@ export const useDeleteLead = () => {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: string) => api.delete<LeadResponse>(`/leads/${id}`),
-    onSuccess: () => {
+    onSuccess: ({ data }) => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.tableData.resource("leads"),
+      })
     },
   })
 }
@@ -115,26 +126,6 @@ export const useCloseLead = () => {
   })
 }
 
-export const useLeadStatus = () => {
-  return useQuery({
-    queryKey: leadKeys.status(),
-    queryFn: async () => {
-      const response = await api.get<LeadDropdown[]>("/status/leadstatus")
-      return response.data
-    },
-  })
-}
-
-export const useClosingLeadStatus = () => {
-  return useQuery({
-    queryKey: leadKeys.closingStatus(),
-    queryFn: async () => {
-      const response = await api.get<LeadDropdown[]>("/status/closingstatus")
-      return response.data
-    },
-  })
-}
-
 export const useInteractionMediums = () => {
   return useQuery({
     queryKey: leadKeys.mediums(),
@@ -162,6 +153,38 @@ export const useLeadSources = () => {
     queryKey: leadKeys.source(),
     queryFn: async () => {
       const response = await api.get<LeadDropdown[]>("/status/leadsource")
+      return response.data
+    },
+  })
+}
+
+export const useLeadStatus = () => {
+  return useQuery({
+    queryKey: leadKeys.status(),
+    queryFn: async () => {
+      const response = await api.get<LeadDropdown[]>("/status/leadstatus")
+      return response.data
+    },
+  })
+}
+
+export const useInteractionLeadStatus = () => {
+  return useQuery({
+    queryKey: leadKeys.interactionStatus(),
+    queryFn: async () => {
+      const response = await api.get<LeadDropdown[]>(
+        "/status/interactionstatus"
+      )
+      return response.data
+    },
+  })
+}
+
+export const useClosingLeadStatus = () => {
+  return useQuery({
+    queryKey: leadKeys.closingStatus(),
+    queryFn: async () => {
+      const response = await api.get<LeadDropdown[]>("/status/closingstatus")
       return response.data
     },
   })

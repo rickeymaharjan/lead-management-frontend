@@ -1,0 +1,406 @@
+"use client"
+
+import { useState, useMemo } from "react"
+import { Plus, Search, Users, UserCheck, Contact, Eye } from "lucide-react"
+
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import type {
+  ColDef,
+  ColGroupDef,
+  ICellRendererParams,
+} from "ag-grid-community"
+
+import { DataTable } from "@/components/tables/data-table"
+import { formatDate } from "@/lib/date"
+import { useDashboardTable } from "@/features/dashboard/queries/dashboard-queries"
+import { LoadingSpinner } from "@/components/spinner"
+
+import { AddClientDialog } from "@/features/client/components/add-client-dialog"
+import { AddContactDialog } from "@/features/contact/components/add-contact-dialog"
+
+import type {
+  TableType,
+  TableItem,
+} from "@/features/dashboard/types/dashboard-types"
+import { useRouter } from "next/navigation"
+import { PermissionKeys } from "@/config/permissions"
+import { CanAccess } from "@/features/auth/components/can-access"
+import { LeadResponse } from "@/features/lead/types/lead-types"
+import {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+} from "@/components/ui/tooltip"
+import { InteractionForm } from "@/features/lead/components/interaction-form"
+import { LeadDetailsSheet } from "@/features/lead/components/view-lead-sheet"
+import { useLeadWithInteraction } from "@/features/lead/queries/lead-queries"
+import { useAuthStore } from "@/store/auth-store"
+
+// Config
+const tableConfig = {
+  leads: {
+    label: "Leads",
+    icon: <Users size={16} />,
+    addLabel: "Add Lead",
+    statuses: ["All", "New", "Contacted", "Qualified", "Lost"],
+  },
+  clients: {
+    label: "Clients",
+    icon: <UserCheck size={16} />,
+    addLabel: "Add Client",
+    statuses: ["All", "Premium", "Standard", "Basic"],
+  },
+  contacts: {
+    label: "Contacts",
+    icon: <Contact size={16} />,
+    addLabel: "Add Contact",
+    statuses: ["All", "Active", "Inactive"],
+  },
+} as const
+
+// Cell Renderers
+const StatusCellRenderer = (params: ICellRendererParams) => {
+  const priority = params.value
+  const colorMap: Record<string, string> = {
+    High: "bg-red-50 text-red-700 border-red-200",
+    Medium: "bg-yellow-100 text-yellow-700 border-yellow-300",
+    Low: "bg-green-50 text-green-700 border-green-200",
+  }
+
+  const colorClass =
+    colorMap[priority] || "bg-gray-50 text-gray-700 border-gray-200"
+
+  return (
+    <span
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${colorClass}`}
+    >
+      {priority}
+    </span>
+  )
+}
+
+interface TableProps {
+  userId: string | null
+}
+
+export function TablesSection({ userId }: TableProps) {
+  const router = useRouter()
+  const { isManager } = useAuthStore()
+
+  const [selectedTable, setSelectedTable] = useState<TableType>("leads")
+  const [selectedLead, setSelectedLead] = useState<LeadResponse | null>(null)
+  const [isViewSheetOpen, setIsViewSheetOpen] = useState(false)
+  const [isInteractionDialogOpen, setIsInteractionDialogOpen] = useState(false)
+  const { data: interactions } = useLeadWithInteraction(selectedLead?.id || "")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [statusFilter, setStatusFilter] = useState("All")
+
+  const [isAddContactOpen, setIsAddContactOpen] = useState(false)
+  const [isAddClientOpen, setIsAddClientOpen] = useState(false)
+
+  const config = tableConfig[selectedTable]
+
+  const { data, isLoading } = useDashboardTable(userId, selectedTable)
+
+  const ActionsCellRenderer = (props: ICellRendererParams<LeadResponse>) => {
+    const handleView = () => {
+      setSelectedLead(props.data!)
+      setIsViewSheetOpen(true)
+    }
+
+    const handleAddInteraction = () => {
+      setSelectedLead(props.data!)
+      setIsInteractionDialogOpen(true)
+    }
+
+    return (
+      <div className="flex items-center h-full">
+        <CanAccess permissions={PermissionKeys.LEAD.CREATE}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleAddInteraction}
+                className="rounded-full"
+              >
+                <Plus />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <span>Log Interaction</span>
+            </TooltipContent>
+          </Tooltip>
+        </CanAccess>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleView}
+              className="rounded-full"
+            >
+              <Eye />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <span>View Details</span>
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    )
+  }
+
+  // ─── Filtering ────────────────────────────────────────
+  const filteredData = useMemo(() => {
+    if (isLoading || !data) return null
+
+    let result = data
+
+    // Status filter
+    if (statusFilter !== "All") {
+      result = result.filter((item) => item.status === statusFilter)
+    }
+
+    // Search filter
+    if (searchQuery) {
+      const query = searchQuery.toLowerCase()
+      result = result.filter((item) =>
+        [item.name, item.email, item.phone, item.title, item.client].some(
+          (value) => value?.toLowerCase().includes(query)
+        )
+      )
+    }
+
+    return result
+  }, [data, searchQuery, statusFilter, isLoading])
+
+  // Column Definitions
+  const columnDefs = useMemo<ColDef<TableItem>[]>(() => {
+    if (selectedTable === "leads") {
+      return [
+        { field: "createdBy", headerName: "Sales Person", hide: !isManager },
+        { field: "title", headerName: "Title", flex: 2 },
+        { field: "client", headerName: "Client" },
+
+        {
+          field: "status",
+          headerName: "Status",
+        },
+        {
+          field: "priority",
+          headerName: "Priority",
+          cellRenderer: StatusCellRenderer,
+        },
+        {
+          field: "followUpDate",
+          headerName: "Follow-Up",
+          valueFormatter: ({ value }) => formatDate(value),
+        },
+        {
+          headerName: "Actions",
+          cellRenderer: ActionsCellRenderer,
+          sortable: false,
+          filter: false,
+        },
+      ]
+    }
+
+    if (selectedTable === "clients") {
+      return [
+        { field: "name", headerName: "Name", flex: 1 },
+        { field: "email", headerName: "Email", flex: 1 },
+        { field: "contactnumber", headerName: "Phone", flex: 1 },
+      ]
+    }
+
+    // contacts
+    return [
+      { field: "name", headerName: "Name", flex: 1 },
+      {
+        field: "email",
+        headerName: "Email",
+        flex: 1,
+        valueGetter: (params) => params.data?.emails?.[0]?.email || "",
+      },
+      {
+        field: "contactnumber",
+        headerName: "Phone",
+        flex: 1,
+        valueGetter: (params) => params.data?.phones?.[0]?.number || "",
+      },
+    ]
+  }, [selectedTable])
+
+  // Handlers
+  const handleTableChange = (value: TableType) => {
+    setSelectedTable(value)
+    setSearchQuery("")
+    setStatusFilter("All")
+  }
+
+  const handleAdd = () => {
+    if (selectedTable === "contacts") {
+      setIsAddContactOpen(true)
+      return
+    }
+    if (selectedTable === "clients") {
+      setIsAddClientOpen(true)
+      return
+    }
+    router.push("/leads/new")
+  }
+
+  return (
+    <div className="flex-1 rounded-md flex flex-col">
+      {/* Controls */}
+      <div className="flex items-center justify-between mb-4 gap-4">
+        <div className="flex items-center gap-2">
+          <Select value={selectedTable} onValueChange={handleTableChange}>
+            <SelectTrigger className="w-45 bg-white">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(tableConfig).map(([key, cfg]) => (
+                <SelectItem key={key} value={key as TableType}>
+                  <div className="flex items-center gap-2">
+                    {cfg.icon}
+                    <span>{cfg.label}</span>
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {selectedTable === "leads" && (
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-40 bg-white">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                {config.statuses.map((status) => (
+                  <SelectItem key={status} value={status}>
+                    {status}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        </div>
+
+        <div className="relative flex-1 flex items-center gap-2">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            size={16}
+          />
+          <Input
+            type="text"
+            placeholder={`Search ${config.label.toLowerCase()}...`}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-10 bg-white"
+          />
+          <Button onClick={handleAdd} className="gap-2">
+            <Plus size={16} />
+            {config.addLabel}
+          </Button>
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="flex-1 overflow-hidden">
+        {isLoading ? (
+          <div className="flex items-center justify-center py-40">
+            <LoadingSpinner />
+          </div>
+        ) : filteredData && filteredData.length > 0 ? (
+          <DataTable
+            rowData={filteredData}
+            columnDefs={columnDefs}
+            getRowStyle={(params) => {
+              if (selectedTable === "leads" && params.data?.followUpDate) {
+                const today = new Date()
+                today.setHours(0, 0, 0, 0)
+                const followUpDate = new Date(params.data.followUpDate)
+                followUpDate.setHours(0, 0, 0, 0)
+
+                if (followUpDate < today) {
+                  return { background: "#fef2f2" }
+                } else if (followUpDate.getTime() === today.getTime()) {
+                  return { background: "#fefce8" }
+                }
+              }
+              return undefined
+            }}
+            // pagination={false}
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-center text-center border h-full border-dashed border-border rounded-md ">
+            <img
+              src="/illustrations/empty-2.png"
+              alt="empty-state"
+              width={200}
+              height={200}
+            />
+            {/* <div className="text-gray-400 mb-2">{config.icon}</div> */}
+            <p className="text-sm text-gray-500 mt-4">
+              {searchQuery || statusFilter !== "All"
+                ? `No ${config.label.toLowerCase()} found matching your filters`
+                : `No ${config.label.toLowerCase()} yet`}
+            </p>
+
+            {(searchQuery || statusFilter !== "All") && (
+              <Button
+                onClick={() => {
+                  setSearchQuery("")
+                  setStatusFilter("All")
+                }}
+                variant="outline"
+                size="sm"
+                className="mt-4"
+              >
+                Clear Filters
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Dialogs */}
+      <AddContactDialog
+        isOpen={isAddContactOpen}
+        onClose={() => setIsAddContactOpen(false)}
+      />
+      <AddClientDialog
+        isOpen={isAddClientOpen}
+        onOpenChange={setIsAddClientOpen}
+      />
+
+      <InteractionForm
+        isOpen={isInteractionDialogOpen}
+        onOpenChange={(open) => {
+          setIsInteractionDialogOpen(open)
+          if (!open) {
+            setSelectedLead(null)
+          }
+        }}
+        lead={selectedLead || null}
+      />
+
+      <LeadDetailsSheet
+        lead={interactions || null}
+        open={isViewSheetOpen}
+        onOpenChange={setIsViewSheetOpen}
+      />
+    </div>
+  )
+}

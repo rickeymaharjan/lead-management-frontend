@@ -184,6 +184,16 @@ export const useUsers = () => {
   })
 }
 
+export const useSalesUsers = () => {
+  return useQuery({
+    queryKey: acessKeys.salesUsers(),
+    queryFn: async () => {
+      const response = await api.get<UserResponse[]>("/users/sales")
+      return response.data
+    },
+  })
+}
+
 export const useUserById = (id: string) => {
   return useQuery({
     queryKey: acessKeys.user(id),
