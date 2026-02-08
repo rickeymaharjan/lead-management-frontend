@@ -61,7 +61,7 @@ export function RecentInteractions({
       <div className="space-y-4 pr-4">
         <Skeleton className="h-6 w-3/4 mb-8 mt-2" />
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i}>
+          <div key={i} className="space-y-3">
             <div className="flex gap-3">
               <div className="flex flex-col items-center">
                 <Skeleton className="h-8 w-8 rounded-full" />
