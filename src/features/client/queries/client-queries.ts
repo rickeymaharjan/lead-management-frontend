@@ -8,6 +8,7 @@ import { CreateClientInput } from "../types/client-schemas"
 import { api } from "@/lib/api-client"
 
 import { clientKeys } from "./client-keys"
+import { dashboardKeys } from "@/features/dashboard/queries/dashboard-keys"
 
 export const useClients = () => {
   return useQuery({
@@ -36,6 +37,9 @@ export const useAddClient = () => {
     mutationFn: (client: CreateClientInput) =>
       api.post<ClientResponse>("/clients", client),
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.tableData.resource("clients"),
+      })
       queryClient.invalidateQueries({ queryKey: clientKeys.lists() })
     },
   })

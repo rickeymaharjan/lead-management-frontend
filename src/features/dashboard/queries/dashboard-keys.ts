@@ -15,6 +15,11 @@ export const dashboardKeys = {
   tableData: {
     all: ["dashboard", "table-data"],
     resource: (resource: string) => ["dashboard", "table-data", resource],
-    userAndResource: (params: any) => ["dashboard", "table-data", params],
+    userAndResource: (resource: string, userId: string | null) => [
+      "dashboard",
+      "table-data",
+      resource,
+      userId,
+    ],
   },
 }
