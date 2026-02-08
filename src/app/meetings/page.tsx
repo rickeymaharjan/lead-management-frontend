@@ -15,7 +15,8 @@ import ViewMeetingLogSheet from "@/features/meeting/components/view-meeting-shee
 import { useMeetings } from "@/features/meeting/queries/meeting-queries"
 import { formatDate } from "@/lib/format-date"
 import { ColDef, ColGroupDef, ICellRendererParams } from "ag-grid-community"
-import { Eye, Pencil, Plus, Trash2 } from "lucide-react"
+import { AddMeetingDialog } from "@/features/meeting/components/meeting-dailog"
+import { Eye, Pencil, Plus } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 
@@ -24,11 +25,17 @@ const MeetingsPage = () => {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedMeeting, setSelectedMeeting] = useState<any>(null)
   const [isViewSheetOpen, setIsViewSheetOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
   const ActionsCellRenderer = (props: ICellRendererParams<any>) => {
     const handleView = () => {
       setSelectedMeeting(props.data!)
       setIsViewSheetOpen(true)
+    }
+
+    const handleEdit = () => {
+      setSelectedMeeting(props.data!)
+      setIsEditDialogOpen(true)
     }
 
     return (
@@ -46,6 +53,22 @@ const MeetingsPage = () => {
           </TooltipTrigger>
           <TooltipContent>
             <span>View Details</span>
+          </TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleEdit}
+              className="rounded-full"
+            >
+              <Pencil />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <span>Edit Details</span>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -145,6 +168,12 @@ const MeetingsPage = () => {
         isSheetOpen={isViewSheetOpen}
         setIsSheetOpen={setIsViewSheetOpen}
         selectedMeeting={selectedMeeting}
+      />
+
+      <AddMeetingDialog
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        meeting={selectedMeeting}
       />
     </div>
   )
