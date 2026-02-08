@@ -36,7 +36,10 @@ interface DashboardTableParams {
 
 export const useDashboardTable = (params: DashboardTableParams) => {
   return useQuery({
-    queryKey: dashboardKeys.tableData.userAndResource(params),
+    queryKey: dashboardKeys.tableData.userAndResource(
+      params.resource,
+      params.userId
+    ),
     queryFn: async () => {
       const response = await api.get<any[]>(`/dashboard/overview`, {
         params,

@@ -105,7 +105,7 @@ const MeetingsPage = () => {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center mb-1">
-          <h1 className="text-2xl font-medium text-foreground">Meetings</h1>
+          <h1 className="text-2xl font-medium text-foreground">Call Logs</h1>
         </div>
         <p className="text-accent-foreground/50 text-sm">
           Manage and view your meeting logs
