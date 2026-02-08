@@ -6,6 +6,7 @@ export type ReportLead = {
   client: string
   status: string
   priority: string
+  estimatedValue: number
 }
 
 export type ReportLeadStats = {

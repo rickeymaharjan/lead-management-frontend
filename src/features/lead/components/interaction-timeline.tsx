@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button"
 import { InteractionForm } from "./interaction-form"
 import { useState } from "react"
 
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 
 import { FollowUp } from "../types/lead-types"
 

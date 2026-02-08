@@ -2,19 +2,19 @@ export const dashboardKeys = {
   all: (userId: string | null) => ["dashboard", userId],
 
   stats: (userId: string | null) => [...dashboardKeys.all(userId), "stats"],
-  recentInteractions: (userId: string | null) => [
-    ...dashboardKeys.all(userId),
-    "recent-activities",
-  ],
+
+  recentInteractions: {
+    all: () => ["dashboard", "recent-activities"],
+    byUser: (userId: string | null) => [
+      "dashboard",
+      "recent-activities",
+      userId,
+    ],
+  },
 
   tableData: {
     all: ["dashboard", "table-data"],
     resource: (resource: string) => ["dashboard", "table-data", resource],
-    userAndResource: (userId: string | null, resource: string) => [
-      "dashboard",
-      "table-data",
-      resource,
-      userId,
-    ],
+    userAndResource: (params: any) => ["dashboard", "table-data", params],
   },
 }

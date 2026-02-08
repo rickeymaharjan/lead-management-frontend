@@ -98,6 +98,9 @@ export const useAddInteraction = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
       queryClient.invalidateQueries({ queryKey: leadKeys.interactions() })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.recentInteractions.all(),
+      })
     },
   })
 }
@@ -110,6 +113,9 @@ export const useUpdateInteraction = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
       queryClient.invalidateQueries({ queryKey: leadKeys.interactions() })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.recentInteractions.all(),
+      })
     },
   })
 }
@@ -122,6 +128,9 @@ export const useCloseLead = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
       queryClient.invalidateQueries({ queryKey: leadKeys.interactions() })
+      queryClient.invalidateQueries({
+        queryKey: dashboardKeys.tableData.resource("leads"),
+      })
     },
   })
 }

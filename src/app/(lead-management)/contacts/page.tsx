@@ -26,7 +26,7 @@ import { withProtection } from "@/lib/hoc/with-protection"
 import { CanAccess } from "@/features/auth/components/can-access"
 import { PermissionKeys } from "@/config/permissions"
 import ContactDetailSheet from "@/features/contact/components/view-contact-details"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 
 const ContactPage = () => {
   const [isViewSheetOpen, setIsViewSheetOpen] = useState(false)
@@ -165,7 +165,7 @@ const ContactPage = () => {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center mb-1">
-          <h1 className="text-2xl font-medium text-foreground">
+          <h1 className="text-2xl font-semibold text-foreground">
             Contact Persons
           </h1>
         </div>

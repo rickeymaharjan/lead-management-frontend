@@ -26,6 +26,11 @@ export const PermissionKeys = {
     UPDATE: "lead:update",
     DELETE: "lead:delete",
   },
+  MEETING: {
+    CREATE: "meeting:create",
+    VIEW: "meeting:view",
+    UPDATE: "meeting:update",
+  },
   ACCESS: {
     CREATE: "access:create",
     VIEW: "access:view",

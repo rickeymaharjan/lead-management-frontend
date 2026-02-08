@@ -1,12 +1,25 @@
 import { NavItem } from "@/types/nav-types"
 import { PermissionKeys } from "./permissions"
-import { LayoutDashboard, PieChart, Settings2, FileText } from "lucide-react"
+import {
+  LayoutDashboard,
+  PieChart,
+  Settings2,
+  FileText,
+  File,
+  Phone,
+} from "lucide-react"
 
 export const navMain: NavItem[] = [
   {
     title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
+    permission: PermissionKeys.DASHBOARD.VIEW,
+  },
+  {
+    title: "Call Logs",
+    url: "/meetings",
+    icon: Phone,
     permission: PermissionKeys.DASHBOARD.VIEW,
   },
   {
@@ -31,6 +44,7 @@ export const navMain: NavItem[] = [
       },
     ],
   },
+
   {
     title: "Maintenance",
     url: "#",

@@ -20,7 +20,7 @@ import { LeadDetailsSheet } from "@/features/lead/components/view-lead-sheet"
 
 import { withProtection } from "@/lib/hoc/with-protection"
 import { CanAccess } from "@/features/auth/components/can-access"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 
 import { ColDef, ColGroupDef, ICellRendererParams } from "ag-grid-community"
 import {
@@ -30,6 +30,7 @@ import {
 import { LeadResponse } from "@/features/lead/types/lead-types"
 
 import { PermissionKeys } from "@/config/permissions"
+import { cn } from "@/lib/utils"
 
 const LeadsPage = () => {
   const [isInteractionDialogOpen, setIsInteractionDialogOpen] = useState(false)
@@ -41,21 +42,24 @@ const LeadsPage = () => {
 
   const { data: interactions } = useLeadWithInteraction(selectedLead?.id || "")
 
-  const StatusCellRenderer = (props: ICellRendererParams) => {
-    const status = props.value as string
-    const statusConfig = {
-      low: "bg-green-100 text-green-700",
-      medium: "bg-yellow-100 text-yellow-700",
-      high: "bg-red-100 text-red-700",
+  const StatusCellRenderer = (params: ICellRendererParams) => {
+    const priority = params.value
+    const colorMap: Record<string, string> = {
+      High: "bg-red-100 text-red-700 border-red-200",
+      Medium: "bg-yellow-100 text-yellow-700 border-yellow-300",
+      Low: "bg-green-100 text-green-700 border-green-200",
     }
-
     const colorClass =
-      statusConfig[status?.toLowerCase() as keyof typeof statusConfig] ||
-      "bg-gray-100 text-gray-700"
+      colorMap[priority] || "bg-gray-50 text-gray-700 border-gray-200"
 
     return (
-      <span className={`text-xs px-2 py-0.5 rounded-full ${colorClass}`}>
-        {status?.charAt(0).toUpperCase() + status?.slice(1) || "N/A"}
+      <span
+        className={cn(
+          "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border",
+          colorClass
+        )}
+      >
+        {priority}
       </span>
     )
   }
@@ -180,8 +184,6 @@ const LeadsPage = () => {
       lead.isClosed &&
       lead.title?.toLowerCase().includes(searchTerm.toLowerCase())
   )
-
-  const filteredRowData = activeTab === "open" ? openLeads : closedLeads
 
   return (
     <div className="flex flex-col h-full p-6">

@@ -24,7 +24,7 @@ import {
 
 // Types
 import { CompanyResponse } from "@/features/company/types/company-types"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 
 const CompanyPage = () => {
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)

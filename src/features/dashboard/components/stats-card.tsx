@@ -29,11 +29,11 @@ const StatsCards = ({ userId }: StatsCardsProps) => {
     {
       label: "Active Leads",
       value: Number(statsData?.activeLeads.value) || 0,
-      details:
-        statsData?.activeLeads.details.map((detail: string) => ({
-          text: detail,
-          variant: "success",
-        })) || [],
+      // details:
+      //   statsData?.activeLeads.details.map((detail: string) => ({
+      //     text: detail,
+      //     variant: "success",
+      //   })) || [],
       icon: <Users size={18} />,
       color: "info",
     },
@@ -42,17 +42,17 @@ const StatsCards = ({ userId }: StatsCardsProps) => {
       value: statsData?.pipelineRevenue.value
         ? `NPR ${Number(statsData.pipelineRevenue.value).toLocaleString()}`
         : "NPR 0",
-      details:
-        statsData?.pipelineRevenue.details.map((detail: string) => {
-          const numValue = Number(detail)
-          return {
-            text:
-              numValue > 0
-                ? `+NPR ${numValue.toLocaleString()}`
-                : `NPR ${numValue.toLocaleString()}`,
-            variant: numValue > 0 ? "success" : "danger",
-          }
-        }) || [],
+      // details:
+      //   statsData?.pipelineRevenue.details.map((detail: string) => {
+      //     const numValue = Number(detail)
+      //     return {
+      //       text:
+      //         numValue > 0
+      //           ? `+NPR ${numValue.toLocaleString()}`
+      //           : `NPR ${numValue.toLocaleString()}`,
+      //       variant: numValue > 0 ? "success" : "danger",
+      //     }
+      //   }) || [],
       icon: <Coins size={18} />,
       color: "info",
     },
@@ -62,11 +62,11 @@ const StatsCards = ({ userId }: StatsCardsProps) => {
         `${
           statsData?.conversionRate.value ? statsData.conversionRate.value : 0
         } %` || 0,
-      details:
-        statsData?.conversionRate.details.map((detail: string) => ({
-          text: statsData?.conversionRate.value ? detail : "0%",
-          variant: "success",
-        })) || [],
+      // details:
+      //   statsData?.conversionRate.details.map((detail: string) => ({
+      //     text: statsData?.conversionRate.value ? detail : "0%",
+      //     variant: "success",
+      //   })) || [],
       icon: <TrendingUp size={18} />,
       color: "success",
     },
@@ -108,7 +108,7 @@ const StatsCards = ({ userId }: StatsCardsProps) => {
   }
 
   return (
-    <div className="grid grid-cols-4 gap-2.5">
+    <div className="grid  grid-cols-2 lg:grid-cols-4 gap-2.5">
       {statCards.map((card, idx) => (
         <div
           key={idx}

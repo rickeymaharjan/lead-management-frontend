@@ -12,16 +12,12 @@ import {
 } from "@/components/ui/select"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import type {
-  ColDef,
-  ColGroupDef,
-  ICellRendererParams,
-} from "ag-grid-community"
+import type { ColDef, ICellRendererParams } from "ag-grid-community"
 
 import { DataTable } from "@/components/tables/data-table"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 import { useDashboardTable } from "@/features/dashboard/queries/dashboard-queries"
-import { LoadingSpinner } from "@/components/spinner"
+import { Skeleton } from "@/components/ui/skeleton"
 
 import { AddClientDialog } from "@/features/client/components/add-client-dialog"
 import { AddContactDialog } from "@/features/contact/components/add-contact-dialog"
@@ -43,6 +39,8 @@ import { InteractionForm } from "@/features/lead/components/interaction-form"
 import { LeadDetailsSheet } from "@/features/lead/components/view-lead-sheet"
 import { useLeadWithInteraction } from "@/features/lead/queries/lead-queries"
 import { useAuthStore } from "@/store/auth-store"
+import { useInteractionLeadStatus } from "@/features/lead/queries/lead-queries"
+import { ResourceTableSkeleton } from "./resource-table-skeleton"
 
 // Config
 const tableConfig = {
@@ -91,7 +89,7 @@ interface TableProps {
   userId: string | null
 }
 
-export function TablesSection({ userId }: TableProps) {
+export function ResourceTable({ userId }: TableProps) {
   const router = useRouter()
   const { isManager } = useAuthStore()
 
@@ -103,12 +101,19 @@ export function TablesSection({ userId }: TableProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("All")
 
+  const [statusId, setStatusId] = useState<string | null>(null)
+
   const [isAddContactOpen, setIsAddContactOpen] = useState(false)
   const [isAddClientOpen, setIsAddClientOpen] = useState(false)
 
   const config = tableConfig[selectedTable]
 
-  const { data, isLoading } = useDashboardTable(userId, selectedTable)
+  const { data, isLoading } = useDashboardTable({
+    userId,
+    resource: selectedTable,
+    statusId,
+  })
+  const { data: leadStatuses } = useInteractionLeadStatus()
 
   const ActionsCellRenderer = (props: ICellRendererParams<LeadResponse>) => {
     const handleView = () => {
@@ -160,7 +165,7 @@ export function TablesSection({ userId }: TableProps) {
     )
   }
 
-  // ─── Filtering ────────────────────────────────────────
+  // Filtering
   const filteredData = useMemo(() => {
     if (isLoading || !data) return null
 
@@ -210,6 +215,7 @@ export function TablesSection({ userId }: TableProps) {
           headerName: "Actions",
           cellRenderer: ActionsCellRenderer,
           sortable: false,
+          hide: isManager,
           filter: false,
         },
       ]
@@ -263,10 +269,10 @@ export function TablesSection({ userId }: TableProps) {
   return (
     <div className="flex-1 rounded-md flex flex-col">
       {/* Controls */}
-      <div className="flex items-center justify-between mb-4 gap-4">
+      <div className="flex items-center justify-between mb-4 gap-2">
         <div className="flex items-center gap-2">
           <Select value={selectedTable} onValueChange={handleTableChange}>
-            <SelectTrigger className="w-45 bg-white">
+            <SelectTrigger className="w-30 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -282,14 +288,22 @@ export function TablesSection({ userId }: TableProps) {
           </Select>
 
           {selectedTable === "leads" && (
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="w-40 bg-white">
-                <SelectValue placeholder="Status" />
+            <Select
+              value={statusId ?? "all"}
+              onValueChange={(value) => {
+                setStatusId(value === "all" ? null : value)
+              }}
+            >
+              <SelectTrigger className="h-9 w-30 text-sm border-border/60">
+                <SelectValue placeholder="All Status" />
               </SelectTrigger>
+
               <SelectContent>
-                {config.statuses.map((status) => (
-                  <SelectItem key={status} value={status}>
-                    {status}
+                <SelectItem value="all">All Status</SelectItem>
+
+                {leadStatuses?.map((status) => (
+                  <SelectItem key={status.id} value={status.id}>
+                    {status.name}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -309,19 +323,20 @@ export function TablesSection({ userId }: TableProps) {
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-white"
           />
-          <Button onClick={handleAdd} className="gap-2">
-            <Plus size={16} />
-            {config.addLabel}
-          </Button>
+
+          {!isManager && (
+            <Button onClick={handleAdd} className="gap-2">
+              <Plus size={16} />
+              {config.addLabel}
+            </Button>
+          )}
         </div>
       </div>
 
       {/* Table */}
       <div className="flex-1 overflow-hidden">
         {isLoading ? (
-          <div className="flex items-center justify-center py-40">
-            <LoadingSpinner />
-          </div>
+          <ResourceTableSkeleton />
         ) : filteredData && filteredData.length > 0 ? (
           <DataTable
             rowData={filteredData}
@@ -341,7 +356,6 @@ export function TablesSection({ userId }: TableProps) {
               }
               return undefined
             }}
-            // pagination={false}
           />
         ) : (
           <div className="flex flex-col items-center justify-center text-center border h-full border-dashed border-border rounded-md ">
@@ -355,7 +369,7 @@ export function TablesSection({ userId }: TableProps) {
             <p className="text-sm text-gray-500 mt-4">
               {searchQuery || statusFilter !== "All"
                 ? `No ${config.label.toLowerCase()} found matching your filters`
-                : `No ${config.label.toLowerCase()} yet`}
+                : `No active ${config.label.toLowerCase()} yet`}
             </p>
 
             {(searchQuery || statusFilter !== "All") && (

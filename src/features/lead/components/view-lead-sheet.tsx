@@ -34,8 +34,8 @@ import {
 } from "lucide-react"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Button } from "@/components/ui/button"
-import { formatCurrency } from "@/lib/numbers"
-import { formatDate } from "@/lib/date"
+import { formatCurrency } from "@/lib/format-currency"
+import { formatDate } from "@/lib/format-date"
 import { PermissionKeys } from "@/config/permissions"
 
 import Link from "next/link"
@@ -52,7 +52,7 @@ interface LeadDetailsSheetProps {
 
 const priorityConfig = {
   High: "bg-red-50 text-red-700 border-red-200",
-  Medium: "bg-yellow-50 text-yellow-700 border-yellow-200",
+  Medium: "bg-yellow-100 text-yellow-700 border-yellow-300",
   Low: "bg-green-50 text-green-700 border-green-200",
 }
 
@@ -89,10 +89,10 @@ export function LeadDetailsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-2xl p-0">
-        <SheetHeader className="px-6 pt-6 pb-4">
+      <SheetContent className="w-full sm:max-w-xl p-0">
+        <SheetHeader className=" pt-6  pb-3">
           <SheetTitle className="text-2xl">{lead.title}</SheetTitle>
-          <SheetDescription className="text-base">
+          <SheetDescription className="text-sm">
             {lead.description}
           </SheetDescription>
         </SheetHeader>
@@ -287,25 +287,24 @@ export function LeadDetailsSheet({
             />
           </ScrollArea>
         </div>
-
-        <CloseLeadDialog
-          open={iscloseDialogOpen}
-          onOpenChange={setIsCloseDialogOpen}
-          lead={lead}
-        />
-
-        <DeleteDialog
-          isOpen={isDeleteDialogOpen}
-          onClose={() => setIsDeleteDialogOpen(false)}
-          mutation={deleteLeadMutation}
-          variables={lead.id}
-          title="Delete Lead"
-          onSuccess={() => {
-            setIsDeleteDialogOpen(false)
-            onOpenChange(false)
-          }}
-        />
       </SheetContent>
+      <CloseLeadDialog
+        open={iscloseDialogOpen}
+        onOpenChange={setIsCloseDialogOpen}
+        lead={lead}
+      />
+
+      <DeleteDialog
+        isOpen={isDeleteDialogOpen}
+        onClose={() => setIsDeleteDialogOpen(false)}
+        mutation={deleteLeadMutation}
+        variables={lead.id}
+        title="Delete Lead"
+        onSuccess={() => {
+          setIsDeleteDialogOpen(false)
+          onOpenChange(false)
+        }}
+      />
     </Sheet>
   )
 }

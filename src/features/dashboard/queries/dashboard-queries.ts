@@ -18,7 +18,7 @@ interface Activity {
 
 export const useDashboardInteractions = (userId: string | null) => {
   return useQuery({
-    queryKey: dashboardKeys.recentInteractions(userId),
+    queryKey: dashboardKeys.recentInteractions.byUser(userId),
     queryFn: async () => {
       const response = await api.get<Activity[]>(`/dashboard/interactionlog`, {
         params: { userId },
@@ -28,12 +28,18 @@ export const useDashboardInteractions = (userId: string | null) => {
   })
 }
 
-export const useDashboardTable = (userId: string | null, resource: string) => {
+interface DashboardTableParams {
+  userId: string | null
+  resource: string
+  statusId?: string | null
+}
+
+export const useDashboardTable = (params: DashboardTableParams) => {
   return useQuery({
-    queryKey: dashboardKeys.tableData.userAndResource(userId, resource),
+    queryKey: dashboardKeys.tableData.userAndResource(params),
     queryFn: async () => {
       const response = await api.get<any[]>(`/dashboard/overview`, {
-        params: { userId, resource },
+        params,
       })
       return response.data
     },

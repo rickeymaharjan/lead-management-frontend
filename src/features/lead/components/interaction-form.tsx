@@ -42,7 +42,7 @@ import {
   useInteractionLeadStatus,
   useUpdateInteraction,
 } from "../queries/lead-queries"
-import { FollowUp, LeadDetailResponse, LeadResponse } from "../types/lead-types"
+import { FollowUp } from "../types/lead-types"
 
 interface InteractionFormProps {
   lead: any | null

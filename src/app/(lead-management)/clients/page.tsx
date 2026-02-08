@@ -21,7 +21,7 @@ import {
 import { withProtection } from "@/lib/hoc/with-protection"
 import { CanAccess } from "@/features/auth/components/can-access"
 import { PermissionKeys } from "@/config/permissions"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 import {
   Tooltip,
   TooltipContent,
@@ -167,7 +167,7 @@ const ClientPage = () => {
       {/* Header */}
       <div className="mb-6">
         <div className="flex items-center mb-1">
-          <h1 className="text-2xl font-medium text-foreground">Clients</h1>
+          <h1 className="text-2xl font-semibold text-foreground">Clients</h1>
         </div>
         <p className="text-accent-foreground/50 text-sm">
           Manage and view all your clients here

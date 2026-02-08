@@ -18,7 +18,7 @@ import {
   Calendar,
 } from "lucide-react"
 import { toast } from "sonner"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
 
 import { ContactResponse } from "../types/contact-types"
 

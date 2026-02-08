@@ -28,7 +28,7 @@ import {
   Download,
   TrendingUp,
   Users,
-  DollarSign,
+  Coins,
   CheckCircle2,
   XCircle,
 } from "lucide-react"
@@ -43,7 +43,9 @@ import { useAuthStore } from "@/store/auth-store"
 import { cn } from "@/lib/utils"
 import { withProtection } from "@/lib/hoc/with-protection"
 import { PermissionKeys } from "@/config/permissions"
-import { formatDate } from "@/lib/date"
+import { formatDate } from "@/lib/format-date"
+import { formatCurrency } from "@/lib/format-currency"
+import { exportToCSV } from "@/lib/export-to-csv"
 
 interface FilterFormValues {
   userId: string
@@ -74,7 +76,7 @@ const StatusCellRenderer = (params: ICellRendererParams) => {
   const priority = params.value
   const colorMap: Record<string, string> = {
     High: "bg-red-50 text-red-700 border-red-200",
-    Medium: "bg-yellow-50 text-yellow-700 border-yellow-200",
+    Medium: "bg-yellow-100 text-yellow-700 border-yellow-300",
     Low: "bg-green-50 text-green-700 border-green-200",
   }
   const colorClass =
@@ -153,8 +155,8 @@ function LeadsReportPage() {
         },
         {
           label: "Pipeline Value",
-          value: "$0k",
-          icon: <DollarSign className="h-5 w-5" />,
+          value: "NPR 0k",
+          icon: <Coins className="h-5 w-5" />,
           color: "info",
         },
         {
@@ -190,8 +192,8 @@ function LeadsReportPage() {
       },
       {
         label: "Pipeline Value",
-        value: `$${(estimatedValue / 1000).toFixed(0)}k`,
-        icon: <DollarSign className="h-5 w-5" />,
+        value: `${formatCurrency(String(estimatedValue), "compact")}`,
+        icon: <Coins className="h-5 w-5" />,
         color: "info",
       },
       {
@@ -220,6 +222,11 @@ function LeadsReportPage() {
       headerName: "Client",
     },
     {
+      field: "estimatedValue",
+      headerName: "Est. Value",
+      valueFormatter: (params) => formatCurrency(String(params.value)),
+    },
+    {
       field: "status",
       headerName: "Status",
       valueGetter: (params) => params.data?.status || "N/A",
@@ -244,6 +251,11 @@ function LeadsReportPage() {
     form.setValue("userId", value)
   }
 
+  const handleExport = () => {
+    if (!leadReport?.leads) return
+    exportToCSV(leadReport.leads, "leads_report.csv")
+  }
+
   return (
     <div className="flex flex-col h-full bg-background overflow-hidden">
       {/* Header + Stats */}
@@ -251,7 +263,7 @@ function LeadsReportPage() {
         <div className="mb-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-2xl font-medium text-foreground mb-1">
+              <h1 className="text-2xl font-semibold text-foreground mb-1">
                 Leads Report
               </h1>
               <p className="text-accent-foreground/50 text-sm">
@@ -262,6 +274,7 @@ function LeadsReportPage() {
               variant="outline"
               size="sm"
               className="gap-2 bg-transparent"
+              onClick={handleExport}
             >
               <Download className="h-4 w-4" />
               Export
@@ -347,7 +360,7 @@ function LeadsReportPage() {
                 <FormItem>
                   <FormControl>
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="h-9 w-40 text-sm border-border/60">
+                      <SelectTrigger className="h-9 w-30 text-sm border-border/60">
                         <SelectValue placeholder="All Status" />
                       </SelectTrigger>
                       <SelectContent>
@@ -376,16 +389,16 @@ function LeadsReportPage() {
                         <Button
                           variant="outline"
                           className={cn(
-                            "h-9 w-70 justify-start text-left font-normal text-sm border-border/60",
+                            "h-9 w-56 justify-start text-left font-normal text-sm border-border/60",
                             !field.value?.from && "text-muted-foreground"
                           )}
                         >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          <CalendarIcon className="mr-1 h-4 w-4" />
                           {field.value?.from ? (
                             field.value.to ? (
                               <>
-                                {format(field.value.from, "LLL dd, y")} -{" "}
-                                {format(field.value.to, "LLL dd, y")}
+                                {format(field.value.from, "LLL d, y")} -{" "}
+                                {format(field.value.to, "LLL d, y")}
                               </>
                             ) : (
                               format(field.value.from, "LLL dd, y")
