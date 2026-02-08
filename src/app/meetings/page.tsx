@@ -1,6 +1,5 @@
 "use client"
 
-import FileViewerModal from "@/components/file-viewer-modal"
 import { DataTable } from "@/components/tables/data-table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -18,6 +17,8 @@ import { ColDef, ColGroupDef, ICellRendererParams } from "ag-grid-community"
 import { AddMeetingDialog } from "@/features/meeting/components/meeting-dailog"
 import { Eye, Pencil, Plus } from "lucide-react"
 import Link from "next/link"
+import { withProtection } from "@/lib/hoc/with-protection"
+
 import { useState } from "react"
 
 const MeetingsPage = () => {
@@ -56,21 +57,23 @@ const MeetingsPage = () => {
           </TooltipContent>
         </Tooltip>
 
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleEdit}
-              className="rounded-full"
-            >
-              <Pencil />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>
-            <span>Edit Details</span>
-          </TooltipContent>
-        </Tooltip>
+        <CanAccess permissions={PermissionKeys.MEETING.UPDATE}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleEdit}
+                className="rounded-full"
+              >
+                <Pencil />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <span>Edit Details</span>
+            </TooltipContent>
+          </Tooltip>
+        </CanAccess>
       </div>
     )
   }
@@ -179,4 +182,6 @@ const MeetingsPage = () => {
   )
 }
 
-export default MeetingsPage
+export default withProtection(MeetingsPage, {
+  permissions: PermissionKeys.MEETING.VIEW,
+})
