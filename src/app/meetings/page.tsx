@@ -1,6 +1,5 @@
 "use client"
 
-import FileViewerModal from "@/components/file-viewer-modal"
 import { DataTable } from "@/components/tables/data-table"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,8 +14,11 @@ import ViewMeetingLogSheet from "@/features/meeting/components/view-meeting-shee
 import { useMeetings } from "@/features/meeting/queries/meeting-queries"
 import { formatDate } from "@/lib/format-date"
 import { ColDef, ColGroupDef, ICellRendererParams } from "ag-grid-community"
-import { Eye, Pencil, Plus, Trash2 } from "lucide-react"
+import { AddMeetingDialog } from "@/features/meeting/components/meeting-dailog"
+import { Eye, Pencil, Plus } from "lucide-react"
 import Link from "next/link"
+import { withProtection } from "@/lib/hoc/with-protection"
+
 import { useState } from "react"
 
 const MeetingsPage = () => {
@@ -24,11 +26,17 @@ const MeetingsPage = () => {
   const [searchTerm, setSearchTerm] = useState("")
   const [selectedMeeting, setSelectedMeeting] = useState<any>(null)
   const [isViewSheetOpen, setIsViewSheetOpen] = useState(false)
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false)
 
   const ActionsCellRenderer = (props: ICellRendererParams<any>) => {
     const handleView = () => {
       setSelectedMeeting(props.data!)
       setIsViewSheetOpen(true)
+    }
+
+    const handleEdit = () => {
+      setSelectedMeeting(props.data!)
+      setIsEditDialogOpen(true)
     }
 
     return (
@@ -48,6 +56,24 @@ const MeetingsPage = () => {
             <span>View Details</span>
           </TooltipContent>
         </Tooltip>
+
+        <CanAccess permissions={PermissionKeys.MEETING.UPDATE}>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleEdit}
+                className="rounded-full"
+              >
+                <Pencil />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>
+              <span>Edit Details</span>
+            </TooltipContent>
+          </Tooltip>
+        </CanAccess>
       </div>
     )
   }
@@ -146,8 +172,16 @@ const MeetingsPage = () => {
         setIsSheetOpen={setIsViewSheetOpen}
         selectedMeeting={selectedMeeting}
       />
+
+      <AddMeetingDialog
+        isOpen={isEditDialogOpen}
+        onOpenChange={setIsEditDialogOpen}
+        meeting={selectedMeeting}
+      />
     </div>
   )
 }
 
-export default MeetingsPage
+export default withProtection(MeetingsPage, {
+  permissions: PermissionKeys.MEETING.VIEW,
+})

@@ -64,4 +64,17 @@ export const CreateMeetingLogSchema = z
     }
   })
 
+export const UpdateMeetingLogSchema = z.object({
+  id: z.string().nonempty("Meeting ID is required"),
+  title: z
+    .string()
+    .nonempty("Please enter a meeting title")
+    .min(5, "Title must be at least 5 characters long"),
+  description: z
+    .string()
+    .nonempty("Please enter meeting notes")
+    .min(10, "Description must be at least 10 characters long"),
+})
+
 export type CreateMeetingLogInput = z.infer<typeof CreateMeetingLogSchema>
+export type UpdateMeetingLogInput = z.infer<typeof UpdateMeetingLogSchema>

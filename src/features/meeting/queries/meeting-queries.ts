@@ -3,6 +3,7 @@ import { meetingKeys } from "./meeting-keys"
 import { api } from "@/lib/api-client"
 
 import { MeetingLogResponse, MeetingPayload } from "../types/meeting-types"
+import { UpdateMeetingLogInput } from "../types/meeting-schemas"
 
 export const useMeetings = () => {
   return useQuery({
@@ -30,8 +31,8 @@ export const useUpdateMeeting = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async ({ id, data }: { id: string; data: any }) => {
-      const response = await api.put(`/meetinglogs/${id}`, data)
+    mutationFn: async ({ id, ...data }: UpdateMeetingLogInput) => {
+      const response = await api.patch(`/meetinglogs/${id}`, data)
       return response.data
     },
     onSuccess: () => {
