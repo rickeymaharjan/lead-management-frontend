@@ -43,7 +43,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     },
     company: [
       {
-        name: "Nexus",
+        name: "Lead Flow",
         logo: GalleryVerticalEnd,
         plan: "Lead Management",
       },

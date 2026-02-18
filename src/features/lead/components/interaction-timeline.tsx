@@ -87,36 +87,6 @@ export function InteractionTimeline({
     setIsInteractionDialogOpen(true)
   }
 
-  if (followUps.length === 0) {
-    return (
-      <div className="overflow-y-auto h-full">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-neutral-600">
-            Interaction History
-          </h3>
-
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              console.log("clicked")
-              setIsInteractionDialogOpen(true)
-            }}
-          >
-            <Plus /> Log Interaction
-          </Button>
-        </div>
-        <div className="rounded-lg border border-dashed border-neutral-300 py-12 text-center">
-          <MessageSquare className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
-          <p className="text-sm text-neutral-500">No interactions yet</p>
-          <p className="text-xs text-neutral-400 mb-4">
-            Add your first interaction to get started
-          </p>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <div className="overflow-y-auto h-full">
       <div className="mb-6 flex items-center justify-between">
@@ -134,6 +104,16 @@ export function InteractionTimeline({
           </Button>
         )}
       </div>
+
+      {followUps.length <= 0 && (
+        <div className="rounded-lg border border-dashed border-neutral-300 py-12 text-center -mt-2">
+          <MessageSquare className="mx-auto mb-3 h-8 w-8 text-neutral-300" />
+          <p className="text-sm text-neutral-500">No interactions yet</p>
+          <p className="text-xs text-neutral-400 mb-4">
+            Add your first interaction to get started
+          </p>
+        </div>
+      )}
 
       <div className="space-y-4">
         {followUps.map((followUp, index) => {

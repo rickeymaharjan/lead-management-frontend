@@ -6,7 +6,7 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { Upload, X, CalendarIcon, ArrowLeft } from "lucide-react"
+import { Upload, X, CalendarIcon, ArrowLeft, Plus } from "lucide-react"
 import { format } from "date-fns"
 
 import {
@@ -50,9 +50,19 @@ import {
   CreateMeetingLogSchema,
 } from "@/features/meeting/types/meeting-schemas"
 import { useAddMeeting } from "@/features/meeting/queries/meeting-queries"
+import TutorialTooltip from "@/components/TutorialTooltip"
+import { ClientResponse } from "@/features/client/types/client-types"
+import { AddClientDialog } from "@/features/client/components/add-client-dialog"
+import { AddContactDialog } from "@/features/contact/components/add-contact-dialog"
 
 export default function MeetingLogForm() {
   const [uploadedImage, setUploadedImage] = useState<ImageUploadResult | null>(
+    null
+  )
+  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [contactClientId, setContactClientId] = useState<string | null>(null)
+  const [isAddContactDialogOpen, setIsAddContactDialogOpen] = useState(false)
+  const [selectedClient, setSelectedClient] = useState<ClientResponse | null>(
     null
   )
 
@@ -73,6 +83,12 @@ export default function MeetingLogForm() {
       image: undefined,
     },
   })
+
+  const handleClientCreated = (client: ClientResponse) => {
+    setContactClientId(client.id)
+    setIsAddDialogOpen(false)
+    setIsAddContactDialogOpen(true)
+  }
 
   const { data: clients, isLoading: clientsLoading } = useClients()
   const { data: clientDetails, isLoading: clientDetailsLoading } =
@@ -126,8 +142,6 @@ export default function MeetingLogForm() {
       },
     })
   }
-
-  console.log("Errors:", form.formState.errors)
 
   return (
     <div className="min-h-screen bg-background">
@@ -196,9 +210,24 @@ export default function MeetingLogForm() {
                             rows={4}
                             placeholder="Add any meeting notes, action items, or follow-up details..."
                             className="min-h-30"
+                            maxLength={500}
                             {...field}
                           />
                         </FormControl>
+                        <div className="flex items-center justify-between pt-1">
+                          <FormDescription>
+                            Provide details about this meeting
+                          </FormDescription>
+                          <span
+                            className={`text-xs ${
+                              field.value.length >= 500
+                                ? "text-red-500"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            {field.value.length}/500
+                          </span>
+                        </div>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -219,68 +248,149 @@ export default function MeetingLogForm() {
                   </p>
                 </div>
                 <div className="sm:max-w-3xl md:col-span-2">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 items-start">
-                    <FormField
-                      control={form.control}
-                      name="clientId"
-                      render={({ field }) => (
-                        <FormItem className="gap-2 w-full">
-                          <FormLabel htmlFor="client">Client</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            value={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger id="client" className="w-full">
-                                <SelectValue placeholder="Select Client" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {clients?.map((client) => (
-                                <SelectItem
-                                  key={client.id}
-                                  value={client.id.toString()}
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
+                    <div className="col-span-full sm:col-span-3">
+                      <div
+                        className={`flex gap-2 w-full ${
+                          form.formState.errors.clientId
+                            ? "items-center"
+                            : "items-end"
+                        }`}
+                      >
+                        <FormField
+                          control={form.control}
+                          name="clientId"
+                          render={({ field }) => (
+                            <FormItem className="gap-2 w-full">
+                              <FormLabel htmlFor="client">Client</FormLabel>
+                              <FormControl>
+                                <Select
+                                  onValueChange={field.onChange}
+                                  value={field.value}
                                 >
-                                  {client.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                                  <SelectTrigger id="client" className="w-full">
+                                    <SelectValue placeholder="Select Client" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {clientsLoading ? (
+                                      <SelectItem value="loading" disabled>
+                                        Loading...
+                                      </SelectItem>
+                                    ) : (
+                                      clients?.map((client) => (
+                                        <SelectItem
+                                          key={client.id}
+                                          value={client.id.toString()}
+                                        >
+                                          {client.name}
+                                        </SelectItem>
+                                      ))
+                                    )}
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
-                    <FormField
-                      control={form.control}
-                      name="contactId"
-                      render={({ field }) => (
-                        <FormItem className="gap-2 flex-1">
-                          <FormLabel>Contact Person</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            value={field.value}
-                            disabled={
-                              !form.watch("clientId") || clientDetailsLoading
-                            }
+                        <TutorialTooltip
+                          variant="steps"
+                          title="Add a new client"
+                          description="Adding a new client will also promt you to add a contact person for that client."
+                          steps={[
+                            "Fill in the client details",
+                            "Save the client",
+                            "Create contact person for the client",
+                          ]}
+                          side="bottom"
+                        >
+                          <Button
+                            variant={"outline"}
+                            type="button"
+                            onClick={() => {
+                              setIsAddDialogOpen(true)
+                              setSelectedClient(null)
+                            }}
                           >
-                            <FormControl>
-                              <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select a contact" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {contacts.map((contact) => (
-                                <SelectItem key={contact.id} value={contact.id}>
-                                  {contact.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                            <Plus />
+                          </Button>
+                        </TutorialTooltip>
+                      </div>
+                    </div>
+
+                    <div className="col-span-full sm:col-span-3">
+                      <div
+                        className={`flex gap-2 w-full ${
+                          form.formState.errors.contactId
+                            ? "items-center"
+                            : "items-end"
+                        }`}
+                      >
+                        <FormField
+                          control={form.control}
+                          name="contactId"
+                          render={({ field }) => (
+                            <FormItem className="gap-2 flex-1">
+                              <FormLabel htmlFor="contact-person">
+                                Contact Person
+                              </FormLabel>
+                              <FormControl>
+                                <Select
+                                  onValueChange={field.onChange}
+                                  value={field.value}
+                                  disabled={
+                                    !form.watch("clientId") ||
+                                    clientDetailsLoading
+                                  }
+                                >
+                                  <SelectTrigger
+                                    id="contact-person"
+                                    className=" w-full"
+                                  >
+                                    <SelectValue placeholder="Select Contact Person" />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {clientDetailsLoading ? (
+                                      <SelectItem value="loading" disabled>
+                                        Loading...
+                                      </SelectItem>
+                                    ) : (
+                                      contacts?.map((contact) => (
+                                        <SelectItem
+                                          key={contact.id}
+                                          value={contact.id}
+                                        >
+                                          {contact.name}
+                                        </SelectItem>
+                                      ))
+                                    )}
+                                  </SelectContent>
+                                </Select>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <TutorialTooltip
+                          variant="detailed"
+                          title="Add a new contact person"
+                          description="You will be prompted to select a client for the contact person. Fill in the necessary details and save to add the contact."
+                          side="bottom"
+                        >
+                          <Button
+                            variant={"outline"}
+                            type="button"
+                            onClick={() => {
+                              setIsAddContactDialogOpen(true)
+                            }}
+                          >
+                            <Plus />
+                          </Button>
+                        </TutorialTooltip>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -640,6 +750,28 @@ export default function MeetingLogForm() {
           </Form>
         </div>
       </div>
+
+      {/* Modals */}
+      <AddClientDialog
+        isOpen={isAddDialogOpen}
+        onOpenChange={(open) => {
+          setIsAddDialogOpen(open)
+          if (!open) {
+            setSelectedClient(null)
+          }
+        }}
+        client={selectedClient || null}
+        onSuccess={handleClientCreated}
+      />
+
+      <AddContactDialog
+        isOpen={isAddContactDialogOpen}
+        onClose={() => {
+          setIsAddContactDialogOpen(false)
+          setContactClientId(null)
+        }}
+        preSelectedClientId={contactClientId || ""}
+      />
     </div>
   )
 }

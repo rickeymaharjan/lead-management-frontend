@@ -1,7 +1,10 @@
 export const dashboardKeys = {
   all: (userId: string | null) => ["dashboard", userId],
 
-  stats: (userId: string | null) => [...dashboardKeys.all(userId), "stats"],
+  stats: {
+    all: () => ["dashboard", "stats"],
+    byUser: (userId: string | null) => ["dashboard", "stats", userId],
+  },
 
   recentInteractions: {
     all: () => ["dashboard", "recent-activities"],

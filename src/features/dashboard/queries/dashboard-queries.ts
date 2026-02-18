@@ -51,7 +51,7 @@ export const useDashboardTable = (params: DashboardTableParams) => {
 
 export const useDashboardStats = (userId: string | null) => {
   return useQuery({
-    queryKey: dashboardKeys.stats(userId),
+    queryKey: dashboardKeys.stats.byUser(userId),
     queryFn: async () => {
       const response = await api.get<Stats>(`/dashboard/statistics`, {
         params: { userId },

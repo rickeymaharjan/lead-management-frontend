@@ -5,7 +5,10 @@ export const CreateMeetingLogSchema = z
     title: z.string().min(1, "Please enter a meeting title"),
     clientId: z.string().min(1, "Please select a client"),
     contactId: z.string().min(1, "Please select a contact person"),
-    description: z.string().min(1, "Please enter meeting notes"),
+    description: z
+      .string()
+      .min(1, "Please enter meeting notes")
+      .max(500, "Description cannot exceed 500 characters"),
 
     meetingType: z.enum(["single-day", "multi-day"]),
 

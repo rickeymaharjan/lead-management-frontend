@@ -14,7 +14,7 @@ import "./globals.css"
 import { Toaster } from "sonner"
 
 export const metadata: Metadata = {
-  title: "Nexus",
+  title: "Lead Flow",
   description: "Lead Management System",
 }
 

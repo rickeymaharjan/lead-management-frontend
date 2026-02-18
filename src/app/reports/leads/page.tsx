@@ -253,7 +253,7 @@ function LeadsReportPage() {
 
   const handleExport = () => {
     if (!leadReport?.leads) return
-    exportToCSV(leadReport.leads, "leads_report.csv")
+    exportToCSV(leadReport.leads, `leads_report`)
   }
 
   return (

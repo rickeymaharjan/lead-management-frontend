@@ -173,7 +173,7 @@ export function CloseLeadDialog({
                             : "e.g., No longer a valid lead, contact unavailable"
                         }
                         className="resize-none min-h-24"
-                        maxLength={200}
+                        maxLength={500}
                         {...field}
                       />
                     </FormControl>
@@ -183,12 +183,12 @@ export function CloseLeadDialog({
                       </FormDescription>
                       <span
                         className={`text-xs ${
-                          field.value.length >= 200
+                          field.value.length >= 500
                             ? "text-red-500"
                             : "text-muted-foreground"
                         }`}
                       >
-                        {field.value.length}/200
+                        {field.value.length}/500
                       </span>
                     </div>
                     <FormMessage />
