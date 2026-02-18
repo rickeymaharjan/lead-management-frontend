@@ -7,7 +7,7 @@ export const createInteractionSchema = z.object({
   discussionPoints: z
     .string()
     .min(10, "Notes must be at least 10 characters")
-    .max(200, "Notes cannot exceed 200 characters"),
+    .max(500, "Notes cannot exceed 500 characters"),
   nextFollowUpDate: z.string().nonempty("Next follow-up date is required"),
 })
 
@@ -24,7 +24,7 @@ export const createLeadSchema = z.object({
     .string()
     .nonempty("Description is required")
     .min(5, "Description must be at least 5 characters")
-    .max(200, "Description cannot exceed 200 characters"),
+    .max(500, "Description cannot exceed 500 characters"),
   clientId: z.string().min(1, "Company is required"),
   contactId: z.string().min(1, "Contact person is required"),
   priorityId: z.string().min(1, "Priority is required"),
@@ -36,7 +36,7 @@ export const closeLeadSchema = z.object({
     .string()
     .trim()
     .min(5, { message: "Reason must be at least 5 characters" })
-    .max(200, { message: "Reason must be under 200 characters" }),
+    .max(500, { message: "Reason must be under 200 characters" }),
 })
 
 export type CreateLeadInput = z.infer<typeof createLeadSchema>

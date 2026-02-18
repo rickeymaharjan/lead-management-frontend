@@ -70,7 +70,10 @@ export function LoginForm({
               </div>
               <span className="sr-only">Nexus</span>
             </a>
-            <h1 className="text-xl font-bold">Welcome to Nexus</h1>
+            <h1 className="text-xl font-bold">Welcome to Lead Flow</h1>
+            <p className="text-muted-foreground text-xs tracking-wide uppercase">
+              By FIDO IT Solutions Pvt. Ltd.
+            </p>
           </div>
 
           {/* Email */}

@@ -287,7 +287,7 @@ export default function LeadForm({ lead }: LeadFormProps) {
                             />
                           </FormControl>
                           <FormDescription>
-                            Estimated deal value
+                            Estimated deal value (Enter 0 if not known)
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -308,10 +308,25 @@ export default function LeadForm({ lead }: LeadFormProps) {
                             <Textarea
                               id="lead-description"
                               rows={6}
+                              maxLength={500}
                               placeholder="Describe the opportunity, customer needs, or any relevant details..."
                               {...field}
                             />
                           </FormControl>
+                          <div className="flex items-center justify-between pt-1">
+                            <FormDescription>
+                              Provide details about this lead opportunity
+                            </FormDescription>
+                            <span
+                              className={`text-xs ${
+                                field.value.length >= 500
+                                  ? "text-red-500"
+                                  : "text-muted-foreground"
+                              }`}
+                            >
+                              {field.value.length}/500
+                            </span>
+                          </div>
                           <FormMessage />
                         </FormItem>
                       )}
@@ -335,7 +350,13 @@ export default function LeadForm({ lead }: LeadFormProps) {
               <div className="sm:max-w-3xl md:col-span-2">
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-6">
                   <div className="col-span-full sm:col-span-3">
-                    <div className="flex items-end gap-2 w-full">
+                    <div
+                      className={`flex gap-2 w-full ${
+                        form.formState.errors.clientId
+                          ? "items-center"
+                          : "items-end"
+                      }`}
+                    >
                       <FormField
                         control={form.control}
                         name="clientId"
@@ -398,7 +419,13 @@ export default function LeadForm({ lead }: LeadFormProps) {
                   </div>
 
                   <div className="col-span-full sm:col-span-3">
-                    <div className="flex items-end gap-2 w-full">
+                    <div
+                      className={`flex gap-2 w-full ${
+                        form.formState.errors.contactId
+                          ? "items-center"
+                          : "items-end"
+                      }`}
+                    >
                       <FormField
                         control={form.control}
                         name="contactId"

@@ -43,6 +43,9 @@ export const useAddLead = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: leadKeys.lists() })
       queryClient.invalidateQueries({
+        queryKey: dashboardKeys.stats.all(),
+      })
+      queryClient.invalidateQueries({
         queryKey: dashboardKeys.tableData.resource("leads"),
       })
     },

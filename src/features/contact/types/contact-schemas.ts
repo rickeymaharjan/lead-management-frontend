@@ -18,7 +18,7 @@ export const createContactSchema = z.object({
   name: z.string().min(1, "Name is required"),
   emails: z.array(emailSchema).min(1, "At least one email is required"),
   phones: z.array(phoneSchema).min(1, "At least one phone number is required"),
-  clientId: z.string().nonempty("Company is required"),
+  clientId: z.string().nonempty("Client is required"),
   designation: z.string().nonempty("Designation is required"),
 })
 
