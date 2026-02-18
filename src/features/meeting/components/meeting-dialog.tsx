@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input"
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -109,7 +110,7 @@ export function AddMeetingDialog({
                   )}
                 />
 
-                {/* Email */}
+                {/* Description */}
                 <FormField
                   control={form.control}
                   name="description"
@@ -117,8 +118,26 @@ export function AddMeetingDialog({
                     <FormItem>
                       <FormLabel>Description</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="meeting@gmail.com" {...field} />
+                        <Textarea
+                          placeholder="meeting@gmail.com"
+                          {...field}
+                          maxLength={500}
+                        />
                       </FormControl>
+                      <div className="flex items-center justify-between mt-1">
+                        <FormDescription>
+                          Provide a brief description of the meeting
+                        </FormDescription>
+                        <span
+                          className={`text-xs ${
+                            field.value.length >= 500
+                              ? "text-red-500"
+                              : "text-muted-foreground"
+                          }`}
+                        >
+                          {field.value.length}/500
+                        </span>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}

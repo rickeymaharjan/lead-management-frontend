@@ -19,6 +19,8 @@ import { useState } from "react"
 import { formatDate } from "@/lib/format-date"
 
 import { FollowUp } from "../types/lead-types"
+import { CanAccess } from "@/features/auth/components/can-access"
+import { PermissionKeys } from "@/config/permissions"
 
 interface InteractionTimelineProps {
   lead?: any
@@ -95,13 +97,15 @@ export function InteractionTimeline({
         </h3>
 
         {!isClosed && (
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setIsInteractionDialogOpen(true)}
-          >
-            <Plus /> Log Interaction
-          </Button>
+          <CanAccess permissions={PermissionKeys.LEAD.CREATE}>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setIsInteractionDialogOpen(true)}
+            >
+              <Plus /> Log Interaction
+            </Button>
+          </CanAccess>
         )}
       </div>
 

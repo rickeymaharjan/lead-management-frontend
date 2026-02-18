@@ -14,7 +14,7 @@ import ViewMeetingLogSheet from "@/features/meeting/components/view-meeting-shee
 import { useMeetings } from "@/features/meeting/queries/meeting-queries"
 import { formatDate } from "@/lib/format-date"
 import { ColDef, ColGroupDef, ICellRendererParams } from "ag-grid-community"
-import { AddMeetingDialog } from "@/features/meeting/components/meeting-dailog"
+import { AddMeetingDialog } from "@/features/meeting/components/meeting-dialog"
 import { Eye, Pencil, Plus } from "lucide-react"
 import Link from "next/link"
 import { withProtection } from "@/lib/hoc/with-protection"

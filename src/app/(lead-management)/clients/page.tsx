@@ -223,13 +223,11 @@ const ClientPage = () => {
         preSelectedClientId={contactClientId || ""}
       />
 
-      {isViewSheetOpen && (
-        <ViewClientSheet
-          isSheetOpen={isViewSheetOpen}
-          setIsSheetOpen={setIsViewSheetOpen}
-          selectedClient={clientDetails!}
-        />
-      )}
+      <ViewClientSheet
+        isSheetOpen={isViewSheetOpen}
+        setIsSheetOpen={setIsViewSheetOpen}
+        selectedClient={clientDetails!}
+      />
 
       <DeleteDialog
         isOpen={isDeleteDialogOpen}

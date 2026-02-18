@@ -43,6 +43,7 @@ import { CanAccess } from "@/features/auth/components/can-access"
 import { LeadWithInteractionsReponse } from "../types/lead-types"
 import { DeleteDialog } from "@/components/delete-alert-dialog"
 import { useDeleteLead } from "../queries/lead-queries"
+import { useAuthStore } from "@/store/auth-store"
 
 interface LeadDetailsSheetProps {
   lead: LeadWithInteractionsReponse | null
@@ -74,6 +75,7 @@ export function LeadDetailsSheet({
 }: LeadDetailsSheetProps) {
   const [iscloseDialogOpen, setIsCloseDialogOpen] = useState(false)
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const { isManager } = useAuthStore()
 
   const deleteLeadMutation = useDeleteLead()
 

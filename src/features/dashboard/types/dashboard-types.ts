@@ -13,6 +13,8 @@ export interface TableItem {
   emails?: any[]
   phones?: any[]
   priority?: string
+  contact?: string
+  startDate?: string
 }
 
 export interface StatsMetrics {

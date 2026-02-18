@@ -73,7 +73,8 @@ export const UpdateMeetingLogSchema = z.object({
   description: z
     .string()
     .nonempty("Please enter meeting notes")
-    .min(10, "Description must be at least 10 characters long"),
+    .min(10, "Description must be at least 10 characters long")
+    .max(500, "Description cannot exceed 500 characters"),
 })
 
 export type CreateMeetingLogInput = z.infer<typeof CreateMeetingLogSchema>

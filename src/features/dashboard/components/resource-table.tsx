@@ -1,7 +1,15 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Plus, Search, Users, UserCheck, Contact, Eye } from "lucide-react"
+import {
+  Plus,
+  Search,
+  Users,
+  UserCheck,
+  Contact,
+  Eye,
+  FilePenIcon,
+} from "lucide-react"
 
 import {
   Select,
@@ -17,15 +25,13 @@ import type { ColDef, ICellRendererParams } from "ag-grid-community"
 import { DataTable } from "@/components/tables/data-table"
 import { formatDate } from "@/lib/format-date"
 import { useDashboardTable } from "@/features/dashboard/queries/dashboard-queries"
-import { Skeleton } from "@/components/ui/skeleton"
 
 import { AddClientDialog } from "@/features/client/components/add-client-dialog"
 import { AddContactDialog } from "@/features/contact/components/add-contact-dialog"
 
-import type {
-  TableType,
-  TableItem,
-} from "@/features/dashboard/types/dashboard-types"
+import type { TableItem } from "@/features/dashboard/types/dashboard-types"
+
+type TableType = "leads" | "clients" | "contacts" | "meetinglogs"
 import { useRouter } from "next/navigation"
 import { PermissionKeys } from "@/config/permissions"
 import { CanAccess } from "@/features/auth/components/can-access"
@@ -41,6 +47,13 @@ import { useLeadWithInteraction } from "@/features/lead/queries/lead-queries"
 import { useAuthStore } from "@/store/auth-store"
 import { useInteractionLeadStatus } from "@/features/lead/queries/lead-queries"
 import { ResourceTableSkeleton } from "./resource-table-skeleton"
+import ViewClientSheet from "@/features/client/components/view-sheet"
+import { useClientById } from "@/features/client/queries/client-queries"
+import { ClientResponse } from "@/features/client/types/client-types"
+import ViewMeetingLogSheet from "@/features/meeting/components/view-meeting-sheet"
+import ContactDetailSheet from "@/features/contact/components/view-contact-details"
+import { ContactResponse } from "@/features/contact/types/contact-types"
+import { MeetingLogResponse } from "@/features/meeting/types/meeting-types"
 
 // Config
 const tableConfig = {
@@ -61,6 +74,12 @@ const tableConfig = {
     icon: <Contact size={16} />,
     addLabel: "Add Contact",
     statuses: ["All", "Active", "Inactive"],
+  },
+  meetinglogs: {
+    label: "Meeting Logs",
+    icon: <FilePenIcon size={16} />,
+    addLabel: "Log Meeting",
+    statuses: ["All", "Scheduled", "Completed", "Cancelled"],
   },
 } as const
 
@@ -92,19 +111,33 @@ interface TableProps {
 export function ResourceTable({ userId }: TableProps) {
   const router = useRouter()
   const { isManager } = useAuthStore()
-
   const [selectedTable, setSelectedTable] = useState<TableType>("leads")
-  const [selectedLead, setSelectedLead] = useState<LeadResponse | null>(null)
-  const [isViewSheetOpen, setIsViewSheetOpen] = useState(false)
-  const [isInteractionDialogOpen, setIsInteractionDialogOpen] = useState(false)
-  const { data: interactions } = useLeadWithInteraction(selectedLead?.id || "")
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("All")
-
   const [statusId, setStatusId] = useState<string | null>(null)
 
+  // Leads
+  const [selectedLead, setSelectedLead] = useState<LeadResponse | null>(null)
+  const [isViewLeadSheetOpen, setIsViewLeadSheetOpen] = useState(false)
+  const [isInteractionDialogOpen, setIsInteractionDialogOpen] = useState(false)
+  const { data: interactions } = useLeadWithInteraction(selectedLead?.id || "")
+
+  // Contacts
   const [isAddContactOpen, setIsAddContactOpen] = useState(false)
   const [isAddClientOpen, setIsAddClientOpen] = useState(false)
+  const [selectedContact, setSelectedContact] = useState<any>(null)
+  const [isViewContactSheetOpen, setIsViewContactSheetOpen] = useState(false)
+
+  // Clients
+  const [selectedClient, setSelectedClient] = useState<ClientResponse | null>(
+    null
+  )
+  const [isViewClientSheetOpen, setIsViewClientSheetOpen] = useState(false)
+  const { data: clientDetails } = useClientById(selectedClient?.id || "")
+
+  // Meetings
+  const [selectedMeeting, setSelectedMeeting] = useState<any>(null)
+  const [isViewMeetingSheetOpen, setIsViewMeetingSheetOpen] = useState(false)
 
   const config = tableConfig[selectedTable]
 
@@ -115,10 +148,12 @@ export function ResourceTable({ userId }: TableProps) {
   })
   const { data: leadStatuses } = useInteractionLeadStatus()
 
-  const ActionsCellRenderer = (props: ICellRendererParams<LeadResponse>) => {
+  const LeadsActionsCellRenderer = (
+    props: ICellRendererParams<LeadResponse>
+  ) => {
     const handleView = () => {
       setSelectedLead(props.data!)
-      setIsViewSheetOpen(true)
+      setIsViewLeadSheetOpen(true)
     }
 
     const handleAddInteraction = () => {
@@ -128,23 +163,25 @@ export function ResourceTable({ userId }: TableProps) {
 
     return (
       <div className="flex items-center h-full">
-        <CanAccess permissions={PermissionKeys.LEAD.CREATE}>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleAddInteraction}
-                className="rounded-full"
-              >
-                <Plus />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent>
-              <span>Log Interaction</span>
-            </TooltipContent>
-          </Tooltip>
-        </CanAccess>
+        {!isManager && (
+          <CanAccess permissions={PermissionKeys.LEAD.CREATE}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={handleAddInteraction}
+                  className="rounded-full"
+                >
+                  <Plus />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>
+                <span>Log Interaction</span>
+              </TooltipContent>
+            </Tooltip>
+          </CanAccess>
+        )}
 
         <Tooltip>
           <TooltipTrigger asChild>
@@ -159,6 +196,93 @@ export function ResourceTable({ userId }: TableProps) {
           </TooltipTrigger>
           <TooltipContent>
             <span>View Details</span>
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    )
+  }
+
+  const ClientsActionsCellRenderer = (
+    props: ICellRendererParams<ClientResponse>
+  ) => {
+    const handleView = () => {
+      setSelectedClient(props.data!)
+      setIsViewClientSheetOpen(true)
+    }
+
+    return (
+      <div className="flex items-center h-full">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleView}
+              className="rounded-full"
+            >
+              <Eye />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <span>View Details</span>
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    )
+  }
+
+  const MeetingsActionsCellRenderer = (
+    props: ICellRendererParams<MeetingLogResponse>
+  ) => {
+    const handleView = () => {
+      setSelectedMeeting(props.data!)
+      setIsViewMeetingSheetOpen(true)
+    }
+
+    return (
+      <div className="flex items-center h-full">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleView}
+              className="rounded-full"
+            >
+              <Eye />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <span>View Details</span>
+          </TooltipContent>
+        </Tooltip>
+      </div>
+    )
+  }
+
+  const ContactsActionsCellRenderer = (
+    props: ICellRendererParams<ContactResponse>
+  ) => {
+    const handleView = () => {
+      setSelectedContact(props.data!)
+      setIsViewContactSheetOpen(true)
+    }
+
+    return (
+      <div className="flex items-center h-full">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleView}
+              className="rounded-full"
+            >
+              <Eye />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <span>View Contact</span>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -213,39 +337,82 @@ export function ResourceTable({ userId }: TableProps) {
         },
         {
           headerName: "Actions",
-          cellRenderer: ActionsCellRenderer,
+          cellRenderer: LeadsActionsCellRenderer,
           sortable: false,
-          hide: isManager,
           filter: false,
         },
       ]
     }
 
+    // clients
     if (selectedTable === "clients") {
       return [
-        { field: "name", headerName: "Name", flex: 1 },
-        { field: "email", headerName: "Email", flex: 1 },
-        { field: "contactnumber", headerName: "Phone", flex: 1 },
+        { field: "createdBy", headerName: "Sales Person", hide: !isManager },
+        { field: "name", headerName: "Name" },
+        { field: "email", headerName: "Email" },
+        { field: "contactnumber", headerName: "Phone" },
+        {
+          headerName: "Actions",
+          cellRenderer: ClientsActionsCellRenderer,
+          sortable: false,
+          flex: 0.5,
+          filter: false,
+        },
       ]
     }
 
     // contacts
-    return [
-      { field: "name", headerName: "Name", flex: 1 },
-      {
-        field: "email",
-        headerName: "Email",
-        flex: 1,
-        valueGetter: (params) => params.data?.emails?.[0]?.email || "",
-      },
-      {
-        field: "contactnumber",
-        headerName: "Phone",
-        flex: 1,
-        valueGetter: (params) => params.data?.phones?.[0]?.number || "",
-      },
-    ]
-  }, [selectedTable])
+    if (selectedTable === "contacts") {
+      return [
+        { field: "createdBy", headerName: "Sales Person", hide: !isManager },
+        { field: "name", headerName: "Name", flex: 1 },
+        {
+          field: "email",
+          headerName: "Email",
+          flex: 1,
+          valueGetter: (params) => params.data?.emails?.[0]?.email || "",
+        },
+        {
+          field: "contactnumber",
+          headerName: "Phone",
+          flex: 1,
+          valueGetter: (params) => params.data?.phones?.[0]?.number || "",
+        },
+        {
+          headerName: "Actions",
+          cellRenderer: ContactsActionsCellRenderer,
+          sortable: false,
+          flex: 0.5,
+          filter: false,
+        },
+      ]
+    }
+
+    // meeting logs
+    if (selectedTable === "meetinglogs") {
+      return [
+        { field: "createdBy", headerName: "Sales Person", hide: !isManager },
+        { field: "title", headerName: "Title" },
+        { field: "client", headerName: "Client" },
+        { field: "contact", headerName: "Contact Person" },
+        {
+          field: "startDate",
+          headerName: "Date",
+          valueFormatter: ({ value }) => formatDate(value),
+        },
+        {
+          headerName: "Actions",
+          cellRenderer: MeetingsActionsCellRenderer,
+          sortable: false,
+          flex: 0.5,
+          filter: false,
+        },
+      ]
+    }
+
+    // Default fallback to prevent undefined return
+    return []
+  }, [selectedTable, isManager])
 
   // Handlers
   const handleTableChange = (value: TableType) => {
@@ -263,6 +430,12 @@ export function ResourceTable({ userId }: TableProps) {
       setIsAddClientOpen(true)
       return
     }
+
+    if (selectedTable === "meetinglogs") {
+      router.push("/meetings/new")
+      return
+    }
+
     router.push("/leads/new")
   }
 
@@ -272,7 +445,7 @@ export function ResourceTable({ userId }: TableProps) {
       <div className="flex items-center justify-between mb-4 gap-2">
         <div className="flex items-center gap-2">
           <Select value={selectedTable} onValueChange={handleTableChange}>
-            <SelectTrigger className="w-30 bg-white">
+            <SelectTrigger className="w-35 bg-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -389,7 +562,7 @@ export function ResourceTable({ userId }: TableProps) {
         )}
       </div>
 
-      {/* Dialogs */}
+      {/* Dialogs - Quick Actions */}
       <AddContactDialog
         isOpen={isAddContactOpen}
         onClose={() => setIsAddContactOpen(false)}
@@ -399,6 +572,7 @@ export function ResourceTable({ userId }: TableProps) {
         onOpenChange={setIsAddClientOpen}
       />
 
+      {/* Lead Actions */}
       <InteractionForm
         isOpen={isInteractionDialogOpen}
         onOpenChange={(open) => {
@@ -412,8 +586,29 @@ export function ResourceTable({ userId }: TableProps) {
 
       <LeadDetailsSheet
         lead={interactions || null}
-        open={isViewSheetOpen}
-        onOpenChange={setIsViewSheetOpen}
+        open={isViewLeadSheetOpen}
+        onOpenChange={setIsViewLeadSheetOpen}
+      />
+
+      {/* Clients Action */}
+      <ViewClientSheet
+        isSheetOpen={isViewClientSheetOpen}
+        setIsSheetOpen={setIsViewClientSheetOpen}
+        selectedClient={clientDetails!}
+      />
+
+      {/* Contacts Action */}
+      <ContactDetailSheet
+        isSheetOpen={isViewContactSheetOpen}
+        setIsSheetOpen={setIsViewContactSheetOpen}
+        selectedContact={selectedContact}
+      />
+
+      {/* Meetings Action */}
+      <ViewMeetingLogSheet
+        isSheetOpen={isViewMeetingSheetOpen}
+        setIsSheetOpen={setIsViewMeetingSheetOpen}
+        selectedMeeting={selectedMeeting}
       />
     </div>
   )
