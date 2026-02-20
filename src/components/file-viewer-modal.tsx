@@ -133,7 +133,7 @@ export default function FileViewerModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-7xl  p-0 gap-0">
+      <DialogContent className="sm:max-w-7xl  p-0 gap-0 max-h-[90vh]">
         <DialogHeader className="px-6 py-4 border-b">
           <DialogTitle className="truncate">{fileName}</DialogTitle>
           <DialogDescription className="text-sm text-muted-foreground mt-1">
@@ -193,9 +193,9 @@ export default function FileViewerModal({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-hidden bg-muted/20 p-6">
+        <div className="flex-1 overflow-hidden bg-muted/20 p-6 min-h-0">
           {detectedType === "pdf" ? (
-            <div className="w-full h-full">
+            <div className="w-full h-full min-h-96">
               <iframe
                 src={getDataUrl()}
                 className="w-full h-full border-0"
@@ -204,7 +204,7 @@ export default function FileViewerModal({
             </div>
           ) : (
             <div
-              className="w-full h-full overflow-auto flex items-center justify-center"
+              className="w-full h-full overflow-hidden flex items-center justify-center min-h-96 relative"
               onMouseDown={handleMouseDown}
               onMouseMove={handleMouseMove}
               onMouseUp={handleMouseUp}
@@ -217,12 +217,12 @@ export default function FileViewerModal({
                   : "default",
               }}
             >
-              <div className="relative inline-block">
+              <div className="relative flex items-center justify-center w-full h-full">
                 <img
                   src={getDataUrl()}
                   alt={fileName}
                   draggable={false}
-                  className="max-w-none h-auto select-none"
+                  className="max-w-full max-h-full w-auto h-auto select-none object-contain"
                   style={{
                     transform: `scale(${
                       zoom / 100

@@ -31,10 +31,16 @@ interface DetailedTooltipProps extends BaseTutorialTooltipProps {
   note?: string
 }
 
+interface CustomTooltipProps extends BaseTutorialTooltipProps {
+  variant: "custom"
+  component: React.ReactNode
+}
+
 type TutorialTooltipProps =
   | SimpleTooltipProps
   | StepsTooltipProps
   | DetailedTooltipProps
+  | CustomTooltipProps
 
 export default function TutorialTooltip({
   children,
@@ -100,6 +106,9 @@ export default function TutorialTooltip({
               )}
             </div>
           </div>
+        ) : props.variant === "custom" ? (
+          // Custom variant
+          <div>{props.component}</div>
         ) : (
           // Simple variant (default)
           <div className="px-4 py-3">
