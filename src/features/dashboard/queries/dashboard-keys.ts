@@ -25,4 +25,13 @@ export const dashboardKeys = {
       userId,
     ],
   },
+
+  bucketWiseStats: {
+    all: () => ["dashboard", "bucket-wise-stats"],
+    byUser: (userId: string | null) => [
+      "dashboard",
+      "bucket-wise-stats",
+      userId,
+    ],
+  },
 }

@@ -9,6 +9,7 @@ import {
   Contact,
   Eye,
   FilePenIcon,
+  CircleQuestionMark,
 } from "lucide-react"
 
 import {
@@ -25,9 +26,11 @@ import type { ColDef, ICellRendererParams } from "ag-grid-community"
 import { DataTable } from "@/components/tables/data-table"
 import { formatDate } from "@/lib/format-date"
 import { useDashboardTable } from "@/features/dashboard/queries/dashboard-queries"
+import { useDashboardBucketWiseStats } from "@/features/dashboard/queries/dashboard-queries"
 
 import { AddClientDialog } from "@/features/client/components/add-client-dialog"
 import { AddContactDialog } from "@/features/contact/components/add-contact-dialog"
+import MeetingCard from "./bucket-card"
 
 import type { TableItem } from "@/features/dashboard/types/dashboard-types"
 
@@ -54,6 +57,7 @@ import ViewMeetingLogSheet from "@/features/meeting/components/view-meeting-shee
 import ContactDetailSheet from "@/features/contact/components/view-contact-details"
 import { ContactResponse } from "@/features/contact/types/contact-types"
 import { MeetingLogResponse } from "@/features/meeting/types/meeting-types"
+import TutorialTooltip from "@/components/TutorialTooltip"
 
 // Config
 const tableConfig = {
@@ -146,6 +150,8 @@ export function ResourceTable({ userId }: TableProps) {
     resource: selectedTable,
     statusId,
   })
+  const { data: bucketStats } = useDashboardBucketWiseStats(userId)
+  console.log("Bucket Stats:", bucketStats)
   const { data: leadStatuses } = useInteractionLeadStatus()
 
   const LeadsActionsCellRenderer = (
@@ -441,6 +447,7 @@ export function ResourceTable({ userId }: TableProps) {
 
   return (
     <div className="flex-1 rounded-md flex flex-col">
+      {/* <MeetingCard userId={userId} /> */}
       {/* Controls */}
       <div className="flex items-center justify-between mb-4 gap-2">
         <div className="flex items-center gap-2">
@@ -502,6 +509,17 @@ export function ResourceTable({ userId }: TableProps) {
               <Plus size={16} />
               {config.addLabel}
             </Button>
+          )}
+
+          {selectedTable === "meetinglogs" && (
+            <TutorialTooltip
+              variant="custom"
+              component={<MeetingCard userId={userId} />}
+            >
+              <Button className="gap-2 cursor-pointer" variant={"outline"}>
+                <CircleQuestionMark size={16} />
+              </Button>
+            </TutorialTooltip>
           )}
         </div>
       </div>
